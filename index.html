@@ -476,7 +476,7 @@ function homeCard(b){
     <div class="tiles t4">
       ${tile('Clicks', N(s.now.c), chip(dCount(s.now.c, s.before.c)), `was ${N(s.before.c)}`)}
       ${tile('Views', N(s.now.i), chip(dCount(s.now.i, s.before.i)), `was ${N(s.before.i)}`)}
-      ${ix && ix.now ? tile('Indexed', `${ix.now[0]}<small>/${ix.now[1]}</small>`, ix.then ? chip({t:`+${ix.now[0] - ix.then[0]}`, c:'good'}) : '', null, ix.now[0] / ix.now[1] * 100) : ''}
+      ${ix && ix.now ? tile('Indexed', `${ix.now[0]}<small>/${ix.now[1]}</small>`, ix.then ? chip(ix.now[0] === ix.then[0] ? {t:'No change', c:'flat'} : {t:`${ix.now[0] > ix.then[0] ? '+' : '-'}${Math.abs(ix.now[0] - ix.then[0])}`, c:ix.now[0] > ix.then[0] ? 'good' : 'bad'}) : '', null, ix.now[0] / ix.now[1] * 100) : ''}
       ${tile('New articles', pub.live.length, '', `+${pub.next.length} scheduled`, pub.live.length / Math.max(1, pub.live.length + pub.next.length) * 100)}
     </div>
     <div class="mini"><canvas id="mini-${b.id}" aria-label="Clicks per day around the call"></canvas></div>
@@ -502,7 +502,7 @@ function sinceHtml(b){
       ${tile('Views', N(s.now.i), chip(dCount(s.now.i, s.before.i)), `was ${N(s.before.i)}`)}
       ${tile('Views, no brand', N(s.now.nbi), chip(dCount(s.now.nbi, s.before.nbi)), `was ${N(s.before.nbi)}`)}
       ${tile('Page-one searches', N(nb1), chip(dCount(nb1, wb1)), `was ${N(wb1)}`)}
-      ${ix && ix.now ? tile('Indexed', `${ix.now[0]}<small>/${ix.now[1]}</small>`, ix.then ? chip({t:`+${ix.now[0] - ix.then[0]}`, c:'good'}) : '', ix.then ? `was ${ix.then[0]}/${ix.then[1]}` : '', ix.now[0] / ix.now[1] * 100) : ''}
+      ${ix && ix.now ? tile('Indexed', `${ix.now[0]}<small>/${ix.now[1]}</small>`, ix.then ? chip(ix.now[0] === ix.then[0] ? {t:'No change', c:'flat'} : {t:`${ix.now[0] > ix.then[0] ? '+' : '-'}${Math.abs(ix.now[0] - ix.then[0])}`, c:ix.now[0] > ix.then[0] ? 'good' : 'bad'}) : '', ix.then ? `was ${ix.then[0]}/${ix.then[1]}` : '', ix.now[0] / ix.now[1] * 100) : ''}
       ${tile('New articles', pub.live.length, '', `+${pub.next.length} scheduled`, pub.live.length / Math.max(1, pub.live.length + pub.next.length) * 100)}
     </div>
     ${s.alerts && s.alerts.length ? `<div class="alerts">${s.alerts.map(a => `<div class="alert ${a.kind}"><span class="ai">${a.kind === 'drop' ? '▼' : '▲'}</span>
