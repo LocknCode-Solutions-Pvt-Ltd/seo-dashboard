@@ -326,7 +326,7 @@ const PSHORT = {'7':'7 days', '14':'14 days', '28':'28 days', '90':'3 months', '
 const PNOW = {'7':'Last 7 days', '14':'Last 14 days', '28':'Last 28 days', '90':'Last 3 months', 'since':'Since we started'};
 const PPHRASE = {'7':'the last 7 days', '14':'the last 14 days', '28':'the last 28 days', '90':'the last 3 months', 'since':'the weeks since we started on 1 Sep'};
 const PREV = {'7':'Previous 7 days', '14':'Previous 14 days', '28':'Previous 28 days', '90':'Previous 3 months'};
-const S = {data:null, brand:null, period:'28', cmp:'previous', rank:'all', tg:'type', tmx:'c', kwq:'', kwb:'all', kwsort:'now', kwall:false,
+const S = {data:null, brand:null, period:'28', cmp:'previous', rank:'all', gm:'i', tg:'type', tmx:'c', kwq:'', kwb:'all', kwsort:'now', kwall:false,
   pf:'live', ps:'views', tm:'c', lm:'c', tq:'all', sm:'c', wl:'q', mb:'all', mm:'clicks', wk:'c', kv:'c', kn:15, bm:'i', am:'i', aall:false, charts:{}};
 const store = {get(k){try{return sessionStorage.getItem(k)}catch(e){return null}}, set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}, del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const $ = (s, el=document) => el.querySelector(s);
@@ -694,7 +694,7 @@ function renderDash(){
   const ps = planStats(b);
   $('#dash').innerHTML = topbar(b.id) + `<main class="wrap">
   <div class="head"><div><h1>${esc(b.name)}</h1><div class="sub"><a href="https://${esc(b.domain)}/" target="_blank" rel="noopener">${esc(b.domain)}</a> · ${nowName()}: ${rng(...L.range)}</div></div></div>
-  <nav class="jump" aria-label="Jump to">${[['s-since','Since our call', 1], ['s-over','Overview'], b.split ? ['s-split','Repêchage and VOESH'] : null, b.split && b.split.art ? ['s-atopic','Articles'] : null, ['s-week','Week on week'], ['s-month','Month by month'], ['s-rank','Rankings'], ['s-kx','Keywords'], ['s-plan','New pages'], b.clarity && b.clarity.length ? ['clarSec','Organic visitors'] : null, ['linksSec','Backlinks']].filter(Boolean)
+  <nav class="jump" aria-label="Jump to">${[['s-since','Since our call', 1], ['s-over','Overview'], b.gai ? ['s-gai','Google AI answers'] : null, b.split ? ['s-split','Repêchage and VOESH'] : null, b.split && b.split.art ? ['s-atopic','Articles'] : null, ['s-week','Week on week'], ['s-month','Month by month'], ['s-rank','Rankings'], ['s-kx','Keywords'], ['s-plan','New pages'], b.clarity && b.clarity.length ? ['clarSec','Organic visitors'] : null, ['linksSec','Backlinks']].filter(Boolean)
     .map(([id, l, hot]) => `<button type="button" data-act="jump" data-to="${id}"${hot ? ' class="hot"' : ''}>${l}</button>`).join('')}</nav>
   ${sinceHtml(b)}
   <div class="controls" id="s-over" style="margin-top:18px">
@@ -720,6 +720,8 @@ function renderDash(){
   <section class="sec"><div class="sech"><div><h2>Are more people finding the site?</h2><p>${nowName()} ${gran}, against ${cmpPhrase(b)}. Both lines change with the period and comparison you choose above.</p></div>
     <div class="seg" role="group" aria-label="Measure">${[['c','Clicks'],['i','Views'],['nbc','Clicks without brand'],['nbi','Views without brand']].map(([k, l]) => `<button type="button" data-tm="${k}" aria-pressed="${S.tm === k}">${l}</button>`).join('')}</div></div>
     <div class="chartbox tall"><canvas id="chTrend" aria-label="Trend for the chosen period"></canvas></div></section>
+
+  ${b.gai ? '<section class="sec" id="s-gai"></section>' : ''}
 
   ${b.split ? `<section class="sec" id="s-split"><div class="sech"><div><h2>Repêchage and VOESH</h2><p>Google clicks and views on each brand's pages, ${nowName().toLowerCase()} against ${cmpPhrase(b)}.</p></div>
     <div class="seg" role="group" aria-label="Measure">${[['i','Views'],['c','Clicks']].map(([k, l]) => `<button type="button" data-bm="${k}" aria-pressed="${S.bm === k}">${l}</button>`).join('')}</div></div>
@@ -804,7 +806,7 @@ function renderDash(){
   <p class="foot">Source: Google Search Console, final data to ${dm(b.last)} ${P(b.last).y}${b.since ? `; the "Since our call" part uses Google's newest data to ${dm(b.since.to)}` : ''}. Positions are Google's averages over each period. Indexed pages come from Google's URL Inspection tool and Domain Rating from Ahrefs, on the dates shown.${b.clarity && b.clarity.length ? ' Visitor behavior comes from Microsoft Clarity, checked once a day.' : ''} Prepared by LocknCode. Updated ${esc(d.updated)}; the numbers refresh automatically every day.</p>
   </main>`;
   show('dash');
-  renderClarity(b); renderAI(b); renderSplit(b); renderAtopic(b); renderTraffic(b); renderRank(b); renderWeekly(b); renderMonthly(b); renderMonths(b); renderKwx(b); renderPlan(b); renderKw(b); renderLinks(b); renderPages(b); renderQueries(b); drawCharts(b);
+  renderGai(b); renderClarity(b); renderAI(b); renderSplit(b); renderAtopic(b); renderTraffic(b); renderRank(b); renderWeekly(b); renderMonthly(b); renderMonths(b); renderKwx(b); renderPlan(b); renderKw(b); renderLinks(b); renderPages(b); renderQueries(b); drawCharts(b);
 }
 
 // ---------- sections ----------
@@ -937,6 +939,33 @@ function renderLinks(b){
     </div>
     ${g.length > 1 ? '<div class="chartbox short" style="margin-top:14px"><canvas id="chLinks" aria-label="Links over time"></canvas></div>' : `<div class="cardnote">The first check was on ${last ? dm(last.date) : 'n/a'}; from the next check this shows whether the number of links is growing, with a line over time.</div>`}`;
 }
+// ---------- Google AI answers (AI Overviews + AI Mode, Search Console "generativeAi" scope, 30 Dec 2026) ----------
+function gaiSeries(b, range, m){
+  const ix = {}; b.days.d.forEach((d, i) => ix[d] = i);
+  return bucketsFor(range).buckets.map(([a, z]) => { const i0 = ix[a], i1 = ix[z]; if (i0 == null || i1 == null) return null;
+    let t = 0; for (let i = i0; i <= i1; i++){ const v = b.gai.days[m][i]; if (v == null) return null; t += v; } return t; });
+}
+function renderGai(b){
+  const el = $('#s-gai'); if (!el || !b.gai) return;
+  const G = b.gai, p = per(b), r = role(), A = G.win[p.latest], C = G.win[p[r]], L = b.win[p.latest], CL = b.win[p[r]];
+  const sh = (x, t) => t ? x / t * 100 : 0, pc = x => (x < 10 ? x.toFixed(1) : Math.round(x)) + '%';
+  const card = (label, v, dl, was, help) => `<div class="kpi small"><div class="k">${label}</div><div class="v">${v}</div><div class="row">${dl ? chip(dl) + `<span class="was">was ${was}</span>` : ''}</div><div class="help">${help}</div></div>`;
+  const m = S.gm, rows = G.pages[S.period] || [];
+  el.innerHTML = `<div class="sech"><div><h2>How does the site do in Google's AI answers?</h2>
+    <p>Google writes an AI answer above many results (AI Overviews) and has a chat-style search (AI Mode). This shows how often the site was linked in them and how many people clicked, ${C ? `${nowName().toLowerCase()} against ${cmpPhrase(b)}` : `for ${nowName().toLowerCase()}. Google has this data only from ${dm(G.from)}, so there is no full comparison for this choice`}.</p></div>
+    <div class="seg" role="group" aria-label="Measure">${[['i','Views'],['c','Clicks']].map(([k, l]) => `<button type="button" data-gm="${k}" aria-pressed="${m === k}">${l}</button>`).join('')}</div></div>
+    <div class="grid g4">
+      ${card('Clicks from AI answers', N(A.c), C && dCount(A.c, C.c), C && N(C.c), 'People who clicked a link to the site inside an AI answer.')}
+      ${card('Views in AI answers', N(A.i), C && dCount(A.i, C.i), C && N(C.i), 'Times a link to the site was shown in an AI answer.')}
+      ${card('Share of all Google views', pc(sh(A.i, L.impr)), C && dPts(sh(A.i, L.impr), sh(C.i, CL.impr)), C && pc(sh(C.i, CL.impr)), `${N(A.i)} of ${N(L.impr)} views came from AI answers.`)}
+      ${card('Share of all Google clicks', pc(sh(A.c, L.clicks)), C && dPts(sh(A.c, L.clicks), sh(C.c, CL.clicks)), C && pc(sh(C.c, CL.clicks)), `${N(A.c)} of ${N(L.clicks)} clicks came from AI answers.`)}
+    </div>
+    <div class="chartbox" style="margin-top:16px"><canvas id="chGai" aria-label="${m === 'c' ? 'Clicks' : 'Views'} from Google AI answers over the chosen period"></canvas></div>
+    <h3 style="font-size:15px;margin:20px 0 8px">Pages Google's AI answers link to</h3>
+    <div class="tw"><table class="pt"><thead><tr><th>Page</th><th class="n">Clicks</th><th class="n">Views</th><th class="n hp">${H('Views vs ' + cmpName(b).toLowerCase(), 'Change')}</th></tr></thead><tbody>${rows.map(x => { const n = x.v.latest, w = x.v[r];
+      return `<tr><td class="url"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(dec(x.path))}</a></td><td class="n">${N(n[0])}</td><td class="n">${N(n[1])}</td><td class="n hp">${!C ? '<span class="muted">n/a</span>' : w ? chip(w[1] && n[1] / w[1] >= 10 ? {t:`▲ ${Math.round(n[1] / w[1])} times`, c:'good'} : dCount(n[1], w[1])) : chip({t:'New', c:'good'})}</td></tr>`; }).join('') || '<tr><td colspan="4" class="muted">No views in AI answers in this period yet.</td></tr>'}</tbody></table></div>
+    <div class="cardnote">These clicks and views are already counted in the Google totals above, so do not add them on top. ${N(A.pages)} different pages were linked in AI answers in this period. Google does not share which searches triggered an AI answer. ChatGPT, Gemini and other AI apps are not included.</div>`;
+}
 // ---------- visitor behavior (Microsoft Clarity, one record per daily check) ----------
 const tday = iso => dayNum(iso.slice(0, 10));
 const secs = x => x == null ? 'n/a' : x < 60 ? `${Math.round(x)} sec` : `${Math.floor(x / 60)} min ${String(Math.round(x % 60)).padStart(2, '0')} sec`;
@@ -983,7 +1012,7 @@ function renderClarity(b){
     : nDays < per(b).days ? `Clarity data starts on ${dm(w.first.slice(0, 10))}, so this shows the ${nDays} days there are so far (${span}) rather than the full ${PSHORT[S.period]}.`
     : `${span}${C ? ', against the same number of days before' : ''}.`;
   el.innerHTML = `<div class="sech"><div><h2>What do organic visitors do on the site?</h2>
-    <p>From Microsoft Clarity, which records how visitors use the pages. Organic only: people who arrived from a search engine (Google, Bing or Yahoo). Every other kind of visit and all bots are left out. ${note} Clarity days run from about 12:45 pm to 12:45 pm, so they do not line up exactly with Google's days above.</p></div></div>
+    <p>From Microsoft Clarity, which records how visitors use the pages. Organic only: people who arrived from a search engine such as Google, Bing or Yahoo. Every other kind of visit and all bots are left out. ${note} Clarity days run from about 12:45 pm to 12:45 pm, so they do not line up exactly with Google's days above.</p></div></div>
     <div class="grid g4">
       ${card('Organic visits', A.sessions, C ? C.sessions : null, 'n', `Clarity also filtered out ${N(A.bots)} bot visits from search.`)}
       ${card('How far people scroll', A.scroll, C ? C.scroll : null, 'pct', 'Average share of each page a visitor scrolled through.')}
@@ -1063,7 +1092,7 @@ const markerPlugin = {id:'startMark', afterDatasetsDraw(ch, args, o){
 function drawCharts(b){
   for (const k in S.charts) { S.charts[k].destroy(); delete S.charts[k]; }
   if (!window.Chart && document.readyState !== 'complete'){ window.addEventListener('load', () => { if (S.brand === b.id) drawCharts(b); }, {once:true}); return; }
-  if (!window.Chart){ for (const id of ['chSince','chTypes','chSrc','chArt','chTrend','chSplit','chAtopic','chClarity','chTraffic','chRank','chLong','chLinks']) { const el = $('#' + id); if (el) el.parentElement.innerHTML = '<p class="muted">The chart could not load. The tables still show every number.</p>'; } return; }
+  if (!window.Chart){ for (const id of ['chSince','chTypes','chSrc','chArt','chTrend','chGai','chSplit','chAtopic','chClarity','chTraffic','chRank','chLong','chLinks']) { const el = $('#' + id); if (el) el.parentElement.innerHTML = '<p class="muted">The chart could not load. The tables still show every number.</p>'; } return; }
   const accent = b.accent, cmp = '#B9C4CA', cmpDark = '#7D8B92', grid = '#E9EEF0', ink = '#13222A', p = per(b), Lr = b.win[p.latest].range, Cr = b.win[p[role()]].range;
   Chart.defaults.font.family = 'Inter, system-ui, sans-serif'; Chart.defaults.color = '#5C6C74';
   Chart.defaults.animation.duration = 350; Chart.defaults.animations.x = false;   // switching periods should feel instant, and lines grow upward, not sideways
@@ -1078,6 +1107,16 @@ function drawCharts(b){
       tooltip:{callbacks:{title:c => { const i = c[0].dataIndex, a = bk.buckets[i], z = cbk.buckets[i]; return `${bk.step === 1 ? dm(a[0]) : rng(a[0], a[1])}  vs  ${z ? (bk.step === 1 ? dm(z[0]) : rng(z[0], z[1])) : ''}`; },
         label:c => ` ${c.dataset.label}: ${c.raw == null ? 'n/a' : N(Math.round(c.raw))} ${unit}`}}},
       scales:{x:{grid:{display:false}, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:10}}, y:{beginAtZero:true, grid:{color:grid}, ticks:{precision:0}}}}});
+  // 1a. Google AI answers over the chosen period, same buckets as the trend chart
+  if (b.gai && $('#chGai')){
+    const gm = S.gm, gu = gm === 'c' ? 'clicks' : 'views', full = b.gai.win[p[role()]];
+    S.charts.gai = new Chart($('#chGai'), {type:'bar', data:{labels:lab, datasets:[
+        {label:nowName(), data:gaiSeries(b, Lr, gm), backgroundColor:accent, borderRadius:4, maxBarThickness:34, order:2},
+        ...(full ? [{type:'line', label:cmpName(b), data:gaiSeries(b, Cr, gm), borderColor:cmpDark, borderDash:[6, 5], fill:false, tension:.3, pointRadius:0, borderWidth:2, order:1}] : [])]},
+      options:{responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{legend,
+        tooltip:{callbacks:{title:c => { const i = c[0].dataIndex, a = bk.buckets[i], z = cbk.buckets[i], f = x => bk.step === 1 ? dm(x[0]) : rng(x[0], x[1]); return full && z ? `${f(a)}  vs  ${f(z)}` : f(a); }, label:c => ` ${c.dataset.label}: ${c.raw == null ? 'n/a' : N(c.raw)} ${gu}`}}},
+        scales:{x:{grid:{display:false}, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:10}}, y:{beginAtZero:true, grid:{color:grid}, ticks:{precision:0}}}}});
+  }
   // 0a. JB: Repechage vs VOESH over the chosen period (same buckets as the trend chart)
   if (b.split && $('#chSplit')){
     const sp = b.split, m = S.bm, su = m === 'c' ? 'clicks' : 'views', ix = {};
@@ -1133,7 +1172,7 @@ function drawCharts(b){
     const rs = clarWindows(b).cur;
     S.charts.clarity = new Chart($('#chClarity'), {type:'bar', data:{labels:rs.map(r => r.days > 1 ? rng(r.from.slice(0, 10), r.to.slice(0, 10)) : dm(r.to.slice(0, 10))), datasets:[
         {label:'Organic visits', data:rs.map(r => r.sessions), backgroundColor:accent, borderRadius:6, maxBarThickness:42}]},
-      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{title:c => { const r = rs[c[0].dataIndex]; return r.days > 1 ? `${r.days} days to ${dm(r.to.slice(0, 10))}` : `24 hours to ${dm(r.to.slice(0, 10))}, 12:45 pm`; },
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{title:c => { const r = rs[c[0].dataIndex]; return `${dm(r.from.slice(0, 10))} ${r.from.slice(11, 16)} to ${dm(r.to.slice(0, 10))} ${r.to.slice(11, 16)}`; },
         label:c => { const r = rs[c.dataIndex]; return [` ${N(r.sessions)} visits`, ` ${r.scroll == null ? 'n/a' : Math.round(r.scroll) + '%'} scrolled on average`]; }}}},
         scales:{x:{grid:{display:false}, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:10}}, y:{beginAtZero:true, grid:{color:grid}, ticks:{precision:0}}}}});
   }
@@ -1190,7 +1229,7 @@ async function unlock(pw, silent){
 }
 $('#lockform').addEventListener('submit', e => { e.preventDefault(); const pw = $('#pw').value; if (pw.trim()) unlock(pw, false); });
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-act],[data-cmp],[data-period],[data-rank],[data-tm],[data-tmx],[data-tg],[data-lm],[data-tq],[data-sm],[data-wl],[data-mb],[data-mm],[data-wk],[data-kv],[data-bm],[data-am]');
+  const t = e.target.closest('[data-act],[data-cmp],[data-period],[data-rank],[data-tm],[data-tmx],[data-tg],[data-lm],[data-tq],[data-sm],[data-wl],[data-mb],[data-mm],[data-wk],[data-kv],[data-bm],[data-am],[data-gm]');
   if (!t) return;
   const b = S.data && S.data.brands.find(x => x.id === S.brand);
   if (t.dataset.act === 'lock'){ store.del('lnc_pw'); S.data = null; $('#pw').value = ''; $('#choose').innerHTML = ''; $('#dash').innerHTML = ''; history.replaceState(null, '', location.pathname); route(); return; }
@@ -1216,6 +1255,7 @@ document.addEventListener('click', e => {
   if (t.dataset.wl) S.wl = t.dataset.wl;
   if (t.dataset.bm) S.bm = t.dataset.bm;
   if (t.dataset.am) S.am = t.dataset.am;
+  if (t.dataset.gm) S.gm = t.dataset.gm;
   if (t.dataset.period) S.kn = 15;
   renderDash(); window.scrollTo(0, y);
 });
