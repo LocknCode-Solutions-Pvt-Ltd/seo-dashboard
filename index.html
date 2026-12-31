@@ -293,6 +293,38 @@ td.pn .bs-dot{display:inline-block;margin-right:6px;vertical-align:0}
   table.pl th:nth-child(1){width:46%}table.pl th:nth-child(4){width:24%}table.pl th:nth-child(5){width:30%}
   table.rk td:first-child{min-width:92px}
   table.qt{table-layout:fixed}table.qt th:nth-child(1){width:42%}table.qt th:nth-child(2){width:15%}table.qt th:nth-child(4){width:17%}table.qt th:nth-child(5){width:26%}}
+/* 4-month work: before and after page (31 Dec 2026) */
+.vt{margin-left:0}.vt a{white-space:nowrap}
+.w4ban{display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px;margin-top:18px}
+.w4ban b{display:block;font-size:18px}.w4ban span{color:var(--muted);font-size:14px}
+.w4ban nav{display:flex;gap:10px;flex-wrap:wrap}.w4ban nav .btn{display:inline-flex}
+.w4key{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:0 0 14px}
+.w4key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;background:#A9B5BB}.w4key .n i{background:var(--accent)}.w4key b{color:var(--ink)}
+.kpi .fromto{font-size:13px;color:var(--faint)}
+.ba{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.35fr) 104px;gap:6px 24px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.ba:first-of-type{border-top:0}
+.ba .nm b{display:block;font-size:15px}.ba .nm small{display:block;font-size:13px;color:var(--muted);line-height:1.4;margin-top:2px}
+.ba .bb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:center;font-size:13px;color:var(--muted)}
+.ba .ln{display:flex;align-items:center;gap:10px;min-width:0}
+.ba .ln i{display:block;height:14px;border-radius:4px;background:#A9B5BB;min-width:3px;flex:none}.ba .ln.n i{background:var(--accent)}
+.ba .ln b{font-size:15px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}.ba .ln.n b{color:var(--ink);font-size:17px}
+.ba .ch{text-align:right}
+.src{font-size:12.5px;color:var(--faint);white-space:nowrap}
+.w4x{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:6px}
+.w4x .panel .big{font-size:28px;font-weight:700;line-height:1.15}.w4x .panel .big small{display:block;font-size:14px;font-weight:600;color:var(--muted)}
+.w4x .panel p{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.5}.w4x .panel p b{color:var(--ink)}
+.w4x .panel.key{display:block;background:var(--tint);border-color:transparent}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}
+.shots figure{margin:0;min-width:0}.shots figcaption{font-size:14px;margin-bottom:8px}.shots figcaption small{color:var(--muted)}
+.shots button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;cursor:zoom-in}
+.shots img{display:block;width:100%;height:auto}
+dialog.zoom{border:0;padding:0;border-radius:12px;max-width:96vw;max-height:92vh;overflow:auto;background:#fff}
+dialog.zoom::backdrop{background:rgba(14,24,28,.75)}
+dialog.zoom img{display:block;width:1130px;max-width:none}
+dialog.zoom form{position:sticky;left:0;top:0;padding:10px;background:#fff;border-bottom:1px solid var(--line);width:100%;max-width:96vw;text-align:right}
+@media (min-width:1220px){dialog.zoom img{max-width:100%}}
+@media (max-width:900px){.w4x,.shots{grid-template-columns:1fr}}
+@media (max-width:700px){.ba{grid-template-columns:minmax(0,1fr) auto}.ba .bb{grid-column:1/-1;grid-row:2}.ba .ch{align-self:start}.vt{width:100%;order:0!important}.vt a{flex:1;text-align:center}.w4ban nav{width:100%}.w4ban nav .btn{flex:1}}
 </style>
 </head>
 <body>
@@ -315,6 +347,7 @@ td.pn .bs-dot{display:inline-block;margin-right:6px;vertical-align:0}
 </section>
 <div id="choose" hidden></div>
 <div id="dash" hidden></div>
+<div id="work" hidden></div>
 
 <script>
 (() => {
@@ -421,9 +454,10 @@ function spark(cur, cmp, color, invert){
 }
 
 // ---------- screens ----------
-function show(id){ for (const s of ['lock','choose','dash']) $('#' + s).hidden = s !== id; window.scrollTo(0, 0); }
-function topbar(active){
-  const tabs = S.data.brands.map(b => `<a href="#${b.id}" class="${b.id === active ? 'on' : ''}">${esc(b.name)}</a>`).join('');
+function show(id){ for (const s of ['lock','choose','dash','work']) $('#' + s).hidden = s !== id; window.scrollTo(0, 0); }
+const W4 = '-4-months';   // address of a brand's before and after page: #skinolin-4-months
+function topbar(active, suffix = ''){
+  const tabs = S.data.brands.map(b => `<a href="#${b.id}${suffix}" class="${b.id === active ? 'on' : ''}">${esc(b.name)}</a>`).join('');
   return `<header class="top"><div class="wrap topin"><div class="mark">LOCKNCODE<span>SEO dashboard</span></div>
     ${active ? `<nav class="tabs" aria-label="Brand">${tabs}</nav><a class="ghost" href="#">All brands</a>` : '<span style="margin-left:auto"></span>'}
     <button class="ghost" data-act="lock" type="button">Lock</button></div></header>`;
@@ -434,6 +468,7 @@ function renderChoose(){
   const sc = d.brands[0].since;
   $('#choose').innerHTML = topbar(null) + `<main class="wrap">
     <div class="hhead"><h1 class="h1">LocknCode SEO dashboard for Skinolin and JB Skincare</h1><span class="upd">Updated ${esc(d.updated)}</span></div>
+    ${d.brands.some(b => b.four) ? `<div class="w4ban"><div><b>4-month work: before and after</b><span>1 Sep to 31 Dec 2026, against the 4 months before</span></div><nav aria-label="4-month work">${d.brands.filter(b => b.four).map(b => `<a class="btn sm" style="background:${b.accent}" href="#${b.id}${W4}">${esc(b.name)}</a>`).join('')}</nav></div>` : ''}
     ${sc ? `<div class="homegrid" style="margin-top:18px">${d.brands.map(homeCard).join('')}</div>` : ''}
     <h2 class="h2c">Choose a brand</h2>
     <p class="lede">How each site is doing in Google Search over a longer stretch: the last 28 days (${rng(...d.brands[0].win[d.brands[0].periods['28'].latest].range)}) against the 28 days before (${rng(...d.brands[0].win[d.brands[0].periods['28'].previous].range)}).</p>
@@ -693,7 +728,7 @@ function renderDash(){
   const gran = bucketsFor(L.range).step === 1 ? 'day by day' : 'week by week';
   const ps = planStats(b);
   $('#dash').innerHTML = topbar(b.id) + `<main class="wrap">
-  <div class="head"><div><h1>${esc(b.name)}</h1><div class="sub"><a href="https://${esc(b.domain)}/" target="_blank" rel="noopener">${esc(b.domain)}</a> · ${nowName()}: ${rng(...L.range)}</div></div></div>
+  <div class="head"><div><h1>${esc(b.name)}</h1><div class="sub"><a href="https://${esc(b.domain)}/" target="_blank" rel="noopener">${esc(b.domain)}</a> · ${nowName()}: ${rng(...L.range)}</div></div>${viewTabs(b, false)}</div>
   <nav class="jump" aria-label="Jump to">${[['s-since','Since our call', 1], ['s-over','Overview'], b.gai ? ['s-gai','Google AI answers'] : null, b.split ? ['s-split','Repêchage and VOESH'] : null, b.split && b.split.art ? ['s-atopic','Articles'] : null, ['s-week','Week on week'], ['s-month','Month by month'], ['s-rank','Rankings'], ['s-kx','Keywords'], ['s-plan','New pages'], b.clarity && b.clarity.length ? ['clarSec','Organic visitors'] : null, ['linksSec','Backlinks']].filter(Boolean)
     .map(([id, l, hot]) => `<button type="button" data-act="jump" data-to="${id}"${hot ? ' class="hot"' : ''}>${l}</button>`).join('')}</nav>
   ${sinceHtml(b)}
@@ -1208,10 +1243,99 @@ function drawCharts(b){
     plugins:[markerPlugin]});
 }
 
+// ---------- 4-month work: before and after page, one per brand (Harsh, 31 Dec 2026) ----------
+const viewTabs = (b, work) => b.four ? `<nav class="tabs vt" aria-label="View"><a href="#${b.id}"${work ? '' : ' class="on" aria-current="page"'}>Dashboard</a><a href="#${b.id}${W4}"${work ? ' class="on" aria-current="page"' : ''}>4-month work</a></nav>` : '';
+const rs = x => '₹' + N(Math.round(x));
+// one row: gray bar = before, brand color = now. kind: n, rs, pct, sec, pos (lower is better), of ([part, whole]), txt (Ahrefs prints 1.1K)
+function grow(z, a, kind){
+  if (kind !== 'rs' && Math.max(a, z) < 50) return a === z ? {t:'No change', c:'flat'} : {t:`${z > a ? '▲' : '▼'} ${Math.abs(z - a)}${kind === 'sec' ? ' sec' : ''}`, c:z > a ? 'good' : 'bad'};
+  return a && z / a >= 4 ? {t:`▲ ${(z / a).toFixed(z / a < 10 ? 1 : 0)} times`, c:'good'} : dCount(z, a);
+}
+const w4tile = (k, z, a, help) => `<div class="kpi"><div class="k">${k}</div><div class="v">${N(z)}</div><div class="row">${chip(grow(z, a))}<span class="was">was ${N(a)}</span></div><div class="help">${help}</div></div>`;
+function baRow(name, help, was, now, kind = 'n', lab = ['Before', 'Now']){
+  const num = v => kind === 'of' ? v[0] / v[1] * 100 : kind === 'txt' ? parseFloat(v) * (/K$/.test(v) ? 1000 : 1) : v;
+  const fmt = v => kind === 'rs' ? rs(v) : kind === 'pct' ? v.toFixed(1) + '%' : kind === 'sec' ? `${v} sec` : kind === 'pos' ? v.toFixed(1) : kind === 'of' ? `${N(v[0])} of ${N(v[1])}` : kind === 'txt' ? v : N(v);
+  const a = num(was), z = num(now), hi = kind === 'of' ? 100 : Math.max(a, z, 1e-9), w = v => v ? `calc((100% - 110px) * ${(v / hi).toFixed(4)})` : '0px';
+  const d = kind === 'txt' ? (was === now ? {t:'No change', c:'flat'} : {...dCount(z, a), c:'flat'}) : kind === 'pos' ? dPos(z, a) : kind === 'pct' ? dPts(z, a) : kind === 'of' ? (was[0] === now[0] ? {t:'No change', c:'flat'} : {t:`${now[0] > was[0] ? '▲' : '▼'} ${Math.abs(now[0] - was[0])} pages`, c:now[0] > was[0] ? 'good' : 'bad'})
+    : grow(z, a, kind);
+  const bar = (v, n) => `<div class="ln${n ? ' n' : ''}">${kind === 'pos' ? '' : `<i style="width:${w(num(v))}"></i>`}<b>${fmt(v)}</b></div>`;
+  return `<div class="ba"><div class="nm"><b>${name}</b><small>${help}</small></div><div class="bb"><span>${lab[0]}</span>${bar(was)}<span>${lab[1]}</span>${bar(now, 1)}</div><div class="ch">${chip(d)}</div></div>`;
+}
+function renderWork(b){
+  const f = b.four, x = f.search, p = x.before, n = x.now, m = f.man, g = f.ga4, cl = f.clarity, gl = m.google_links, ah = m.ahrefs, last = a => a[a.length - 1];
+  document.documentElement.style.setProperty('--accent', b.accent); document.documentElement.style.setProperty('--tint', b.tint);
+  const sec = (id, t, src, body) => `<section class="sec" id="${id}"><div class="sech" style="margin-bottom:6px"><div><h2>${t}</h2></div><span class="src">${src}</span></div>${body}</section>`;
+  const dd = (a, z) => [dm(a), dm(z)];
+  $('#work').innerHTML = topbar(b.id, W4) + `<main class="wrap">
+  <div class="head"><div><h1>${esc(b.name)}: 4-month work</h1><div class="sub"><a href="https://${esc(b.domain)}/" target="_blank" rel="noopener">${esc(b.domain)}</a> · Before and after</div></div>${viewTabs(b, true)}</div>
+  <div class="w4key"><span><i></i><b>Before:</b> the 4 months before we started, ${rng(...f.b)}</span><span class="n"><i></i><b>Now:</b> our 4 months, ${rng(...f.a)}${x.to < f.a[1] ? ` (Google's numbers so far run to ${dm(x.to)})` : ''}</span></div>
+  <div class="grid g4">
+    ${w4tile('Clicks from Google', n.clicks, p.clicks, 'People who came to the site from Google.')}
+    ${w4tile('Views in Google', n.views, p.views, 'Times the site was shown in Google (impressions).')}
+    ${w4tile("Views in Google's AI answers", n.ai_views, p.ai_views, 'Times the AI answer at the top of Google used the site.')}
+    ${w4tile('Online orders', m.orders.now, m.orders.before, 'Orders placed on the website.')}
+  </div>
+  <section class="sec"><div class="sech"><div><h2>Month by month</h2><p>Gray is before we started, color is since 1 Sep.${x.to < f.a[1] ? ` December runs to ${dm(x.to)}.` : ''}</p></div></div>
+    <div class="g2"><div class="panel"><h3>Clicks from Google</h3><div class="chartbox short"><canvas id="ch4c" aria-label="Clicks from Google each month: ${x.months.map(r => MON[+r[0].slice(5) - 1] + ' ' + r[1]).join(', ')}"></canvas></div></div>
+      <div class="panel"><h3>Views in Google</h3><div class="chartbox short"><canvas id="ch4v" aria-label="Views in Google each month: ${x.months.map(r => MON[+r[0].slice(5) - 1] + ' ' + r[2]).join(', ')}"></canvas></div></div></div></section>
+  ${sec('w-sales', 'Sales and reviews', b.id === 'jb' ? 'From Zoho Commerce' : 'From Shopify and Judge.me',
+    baRow('Online orders', m.orders.help, m.orders.before, m.orders.now) + baRow('Sales from those orders', m.sales.help, m.sales.before, m.sales.now, 'rs') + baRow('Product reviews', m.reviews.help, m.reviews.before, m.reviews.now))}
+  ${sec('w-google', 'Found on Google', 'From Google Search Console',
+    baRow('Clicks', 'People who clicked a Google result and opened the site.', p.clicks, n.clicks)
+    + baRow('Clicks without the brand name', `People who searched for a product or a problem, not for "${esc(b.name)}".`, p.nb_clicks, n.nb_clicks)
+    + baRow('Views (impressions)', 'Times the site was shown in Google results.', p.views, n.views)
+    + baRow('Searches that show the site', 'Different things people typed in Google and saw the site.', p.searches, n.searches)
+    + baRow('Searches on page one', 'Searches where the site is in the top 10, shown at least 10 times.', p.page1, n.page1)
+    + baRow('Average position', 'Average place in Google results. 1 is the top, so lower is better.', p.pos, n.pos, 'pos')
+    + baRow('Click rate', 'Share of views that became a click. It falls when views grow faster than clicks.', p.ctr, n.ctr, 'pct')
+    + baRow('Pages in Google', `Pages Google has saved and can show, out of all pages on the site. Checked ${dm(m.indexed.bdate)} and ${dm(m.indexed.ndate)}.`, m.indexed.before, m.indexed.now, 'of', dd(m.indexed.bdate, m.indexed.ndate)))}
+  ${sec('w-ai', 'AI search results', g ? 'From Search Console and Google Analytics' : 'From Google Search Console',
+    baRow("Views in Google's AI answers", "Times the site was used in Google's AI answers. Google only counts this from 18 May 2026.", p.ai_views, n.ai_views)
+    + baRow("Clicks from Google's AI answers", 'People who opened the site from an AI answer. Already part of the clicks above.', p.ai_clicks, n.ai_clicks)
+    + (g ? baRow('People from ChatGPT and other AI tools', 'People who asked an AI tool and then opened the site.', g.before.ai_people, g.now.ai_people) : ''))}
+  ${g ? sec('w-site', 'People on the site', `From Google Analytics, to ${dm(g.to)}`,
+      baRow('Sessions from search', 'Visits that came from Google and other search engines. Ads are left out.', g.before.visits, g.now.visits)
+      + baRow('People from search', 'Different people behind those sessions.', g.before.people, g.now.people)
+      + baRow('Average time on the site', 'Time spent reading or clicking in each session. Idle time is left out.', g.before.active, g.now.active, 'sec'))
+    : cl ? sec('w-site', 'People on the site', 'From Microsoft Clarity',
+      `<div class="cardnote" style="margin:0 0 4px">Visits were not measured on this site before 19 Oct 2026, so this compares the first 4 weeks we measured with the last 4 weeks.</div>`
+      + baRow('Sessions from search', 'Visits that came from Google and other search engines. Ads and bots are left out.', cl.before.visits, cl.now.visits, 'n', ['First 4 weeks', 'Last 4 weeks'])
+      + baRow('Average time on the site', 'Time spent reading or clicking in each session. Idle time is left out.', cl.before.active, cl.now.active, 'sec', ['First 4 weeks', 'Last 4 weeks'])) : ''}
+  ${sec('w-links', 'Links from other websites (backlinks)', 'From Ahrefs and Google Search Console',
+    baRow('Backlinks, Ahrefs', 'Links to the site that Ahrefs found anywhere on the internet.', ...ah.links, 'txt', dd(ah.bdate, ah.ndate))
+    + baRow('Referring domains, Ahrefs', 'Different websites those links sit on.', ...ah.sites, 'txt', dd(ah.bdate, ah.ndate))
+    + baRow('Domain Rating, Ahrefs', "Ahrefs' own score for how strong the links are, from 0 to 100.", ...ah.dr, 'n', dd(ah.bdate, ah.ndate))
+    + baRow('Backlinks, Google', 'Links to the site that Google shows us.', ...gl.links, 'n', dd(gl.bdate, gl.ndate))
+    + baRow('Referring domains, Google', 'Different websites those links sit on.', ...gl.sites, 'n', dd(gl.bdate, gl.ndate))
+    + `<div class="cardnote">Links were first checked on ${dm(ah.bdate)} (Ahrefs) and ${dm(gl.bdate)} (Google), a few weeks after we started.</div>`)}
+  <section class="sec" id="w-mean"><div class="sech"><div><h2>What do the backlink numbers mean?</h2><p>A backlink is a link on another website that opens this site. Ahrefs and Google count them in different ways.</p></div></div>
+    <div class="w4x">
+      <div class="panel"><h3>Ahrefs says</h3><div class="big">${last(ah.links)} links<small>from ${last(ah.sites)} websites</small></div>
+        <p>Ahrefs is an outside tool. It counts <b>every link it finds, good or junk</b>. So the number is real, but most of these links have no value.</p><p>${esc(m.junk)}</p></div>
+      <div class="panel"><h3>Google says</h3><div class="big">${last(gl.links)} links<small>from ${last(gl.sites)} websites</small></div>
+        <p>This is Google's own tool, Search Console. It shows <b>a sample of the links Google knows</b>, not every link. This is the number we go by.</p></div>
+      <div class="panel key"><h3>What this means</h3><p style="margin-top:0"><b>The big Ahrefs number is not a result to celebrate, and not a danger.</b> Websites that sell links put other sites' names on their pages without asking. Google says it usually ignores links from known spam sites.</p>
+        <p>What helps is a small number of links from real beauty websites, magazines and partners.</p></div>
+    </div>
+    <div class="shots">${[['before', ah.bdate, 'first check'], ['now', ah.ndate, 'latest check']].map(([k, d, t]) => `<figure><figcaption><b>Ahrefs, ${dm(d)} 2026</b> <small>${t}, tap to enlarge</small></figcaption><button type="button" data-act="zoom" data-k="${k}" aria-label="Enlarge the Ahrefs picture from ${dm(d)}"><img src="${f.pic[k]}" alt="Ahrefs on ${dm(d)}: ${ah.links[k === 'now' ? 1 : 0]} backlinks from ${ah.sites[k === 'now' ? 1 : 0]} websites, Domain Rating ${ah.dr[k === 'now' ? 1 : 0]}"></button></figure>`).join('')}</div>
+    <div class="cardnote">Both pictures are for ${esc(b.domain)}. If the address is typed without www, Ahrefs adds more of the same kind of links and shows ${ah.wide[0]} links from ${ah.wide[1]} websites.</div>
+  </section>
+  <p class="note">Hand-checked numbers (orders, reviews, links) are from ${dm(m.orders.checked)} 2026.</p></main><dialog class="zoom" id="zoomer"><form method="dialog"><button class="ghost">Close</button></form><img alt=""></dialog>`;
+  show('work');
+  for (const k in S.charts) { S.charts[k].destroy(); delete S.charts[k]; }
+  chartReady(() => { if (S.work !== b.id) return;
+    Chart.defaults.font.family = 'Inter, system-ui, sans-serif'; Chart.defaults.color = '#5C6C74'; Chart.defaults.animation.duration = 350;
+    const lab = x.months.map(r => MON[+r[0].slice(5) - 1]), col = x.months.map(r => r[0] < f.a[0].slice(0, 7) ? '#A9B5BB' : b.accent);
+    for (const [id, i, u] of [['ch4c', 1, 'clicks'], ['ch4v', 2, 'views']]) S.charts[id] = new Chart($('#' + id), {type:'bar', data:{labels:lab, datasets:[{data:x.months.map(r => r[i]), backgroundColor:col, borderRadius:4, maxBarThickness:46}]},
+      options:{responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c => ` ${N(c.raw)} ${u}`}}}, scales:{x:{grid:{display:false}}, y:{beginAtZero:true, grid:{color:'#E9EEF0'}, ticks:{precision:0, maxTicksLimit:6, callback:v => N(v)}}}}}); });
+}
+
 // ---------- routing and events ----------
 function route(){
   if (!S.data){ show('lock'); setTimeout(() => $('#pw').focus(), 50); return; }
-  const id = location.hash.replace('#', '');
+  const id = location.hash.replace('#', ''), wb = S.data.brands.find(b => b.four && b.id + W4 === id);
+  S.work = wb ? wb.id : null;
+  if (wb){ S.brand = null; renderWork(wb); return; }
   if (S.data.brands.some(b => b.id === id)){ if (S.brand !== id){ S.kwq = ''; S.kwb = 'all'; S.kwall = false; } S.brand = id; renderDash(); }
   else { S.brand = null; renderChoose(); }
 }
@@ -1232,7 +1356,8 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-act],[data-cmp],[data-period],[data-rank],[data-tm],[data-tmx],[data-tg],[data-lm],[data-tq],[data-sm],[data-wl],[data-mb],[data-mm],[data-wk],[data-kv],[data-bm],[data-am],[data-gm]');
   if (!t) return;
   const b = S.data && S.data.brands.find(x => x.id === S.brand);
-  if (t.dataset.act === 'lock'){ store.del('lnc_pw'); S.data = null; $('#pw').value = ''; $('#choose').innerHTML = ''; $('#dash').innerHTML = ''; history.replaceState(null, '', location.pathname); route(); return; }
+  if (t.dataset.act === 'lock'){ store.del('lnc_pw'); S.data = null; $('#pw').value = ''; $('#choose').innerHTML = ''; $('#dash').innerHTML = ''; $('#work').innerHTML = ''; S.work = null; history.replaceState(null, '', location.pathname); route(); return; }
+  if (t.dataset.act === 'zoom'){ const z = $('#zoomer'), im = $('img', t); $('img', z).src = im.src; $('img', z).alt = im.alt; z.showModal(); return; }
   if (!b) return;
   if (t.dataset.act === 'kwall'){ S.kwall = !S.kwall; renderKw(b); return; }
   if (t.dataset.act === 'atall'){ S.aall = !S.aall; renderAtopic(b); return; }
