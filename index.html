@@ -1289,6 +1289,11 @@ function renderWork(b){
     + baRow('Average position', 'Average place in Google results. 1 is the top, so lower is better.', p.pos, n.pos, 'pos')
     + baRow('Click rate', 'Share of views that became a click. It falls when views grow faster than clicks.', p.ctr, n.ctr, 'pct')
     + baRow('Pages in Google', `Pages Google has saved and can show, out of all pages on the site. Checked ${dm(m.indexed.bdate)} and ${dm(m.indexed.ndate)}.`, m.indexed.before, m.indexed.now, 'of', dd(m.indexed.bdate, m.indexed.ndate)))}
+  ${ah.kw ? sec('w-ah', 'Google results, as Ahrefs sees them', 'From Ahrefs',
+    baRow('Keywords in Google', 'Searches where Ahrefs finds the site in Google.', ...ah.kw, 'n', dd(ah.bdate, ah.ndate))
+    + baRow('Keywords in the top 3', 'Searches where the site is in the first 3 results.', ...ah.top3, 'n', dd(ah.bdate, ah.ndate))
+    + baRow('Visits a month (estimate)', "Ahrefs' guess of how many people come from Google in a month.", ...ah.traffic, 'n', dd(ah.bdate, ah.ndate))
+    + `<div class="cardnote">Ahrefs only tracks some searches, so its numbers are lower than Google's own numbers above. On ${dm(ah.ndate)} it also finds the site in AI answers for ${N(ah.ai)} questions (Google, Gemini, ChatGPT and others).</div>`) : ''}
   ${sec('w-ai', 'AI search results', g ? 'From Search Console and Google Analytics' : 'From Google Search Console',
     baRow("Views in Google's AI answers", "Times the site was used in Google's AI answers. Google only counts this from 18 May 2026.", p.ai_views, n.ai_views)
     + baRow("Clicks from Google's AI answers", 'People who opened the site from an AI answer. Already part of the clicks above.', p.ai_clicks, n.ai_clicks)
@@ -1317,8 +1322,8 @@ function renderWork(b){
       <div class="panel key"><h3>What this means</h3><p style="margin-top:0"><b>The big Ahrefs number is not a result to celebrate, and not a danger.</b> Websites that sell links put other sites' names on their pages without asking. Google says it usually ignores links from known spam sites.</p>
         <p>What helps is a small number of links from real beauty websites, magazines and partners.</p></div>
     </div>
-    <div class="shots">${[['before', ah.bdate, 'first check'], ['now', ah.ndate, 'latest check']].map(([k, d, t]) => `<figure><figcaption><b>Ahrefs, ${dm(d)} 2026</b> <small>${t}, tap to enlarge</small></figcaption><button type="button" data-act="zoom" data-k="${k}" aria-label="Enlarge the Ahrefs picture from ${dm(d)}"><img src="${f.pic[k]}" alt="Ahrefs on ${dm(d)}: ${ah.links[k === 'now' ? 1 : 0]} backlinks from ${ah.sites[k === 'now' ? 1 : 0]} websites, Domain Rating ${ah.dr[k === 'now' ? 1 : 0]}"></button></figure>`).join('')}</div>
-    <div class="cardnote">Both pictures are for ${esc(b.domain)}. If the address is typed without www, Ahrefs adds more of the same kind of links and shows ${ah.wide[0]} links from ${ah.wide[1]} websites.</div>
+    <div class="shots">${[['before', ah.bdate, 'first check'], ['now', ah.ndate, 'latest check']].map(([k, d, t]) => `<figure><figcaption><b>Ahrefs, ${dm(d)} 2026</b> <small>${t}, tap to enlarge</small></figcaption><button type="button" data-act="zoom" data-k="${k}" aria-label="Enlarge the Ahrefs picture from ${dm(d)}"><img src="${f.pic[k]}" alt="Ahrefs on ${dm(d)}: ${k === 'now' && ah.shot ? ah.shot[0] : ah.links[k === 'now' ? 1 : 0]} backlinks from ${k === 'now' && ah.shot ? ah.shot[1] : ah.sites[k === 'now' ? 1 : 0]} websites, Domain Rating ${ah.dr[k === 'now' ? 1 : 0]}"></button></figure>`).join('')}</div>
+    <div class="cardnote">${esc(ah.note)}</div>
   </section>
   <p class="note">Hand-checked numbers (orders, reviews, links) are from ${dm(m.orders.checked)} 2026.</p></main><dialog class="zoom" id="zoomer"><form method="dialog"><button class="ghost">Close</button></form><img alt=""></dialog>`;
   show('work');
